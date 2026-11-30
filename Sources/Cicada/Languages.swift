@@ -29,6 +29,7 @@ let targetLanguages: [Lang] = [
     .init(name: "Français", locale: "fr", code: "fr"),
     .init(name: "Deutsch", locale: "de", code: "de"),
     .init(name: "Português", locale: "pt", code: "pt"),
+    .init(name: "Tiếng Việt", locale: "vi", code: "vi"),
 ]
 
 func translationCode(forSystemLanguage id: String) -> String {
