@@ -241,7 +241,7 @@ struct AICheck: Equatable {
     }
 
     var summary: String {
-        steps.map { s -> String in
+        let head = steps.map { s -> String in
             let v: String = switch s.state {
             case .running: "running"
             case .ok(let sec): sec.map { "ok(\(String(format: "%.1f", $0))s)" } ?? "ok"
@@ -251,10 +251,11 @@ struct AICheck: Equatable {
             case .untested: "untested"
             }
             return "\(s.id.rawValue)=\(v)"
-        }.joined(separator: " ") + (proxy.map { " proxy=\($0)" } ?? "") + (localNetworkDenied ? " localNetwork=denied" : "") + (balance.map { " balance=\(String(format: "%.2f", $0))" } ?? "")
-            + (passive ? " passive" : "")
-            + (translate.map { " translate=\(String(format: "%.1f", $0.seconds))s\($0.thinks ? " thinks" : "")" } ?? "")
-            + (hear.map { " hear=\($0)" } ?? "")
-            + (notes.map { " notes=\($0)" } ?? "")
+        }.joined(separator: " ")
+        let tail: [String] = [proxy.map { " proxy=\($0)" } ?? "", localNetworkDenied ? " localNetwork=denied" : "",
+                              balance.map { " balance=\(String(format: "%.2f", $0))" } ?? "", passive ? " passive" : "",
+                              translate.map { " translate=\(String(format: "%.1f", $0.seconds))s\($0.thinks ? " thinks" : "")" } ?? "",
+                              hear.map { " hear=\($0)" } ?? "", notes.map { " notes=\($0)" } ?? ""]
+        return head + tail.joined()
     }
 }
