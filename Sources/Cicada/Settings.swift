@@ -178,6 +178,9 @@ final class AppSettings: ObservableObject {
     @Published var notesCapturable: Bool {
         didSet { save() }
     }
+    @Published var textSize: Double {
+        didSet { save() }
+    }
 
     @Published var speakerVoices: Bool {
         didSet { save() }
@@ -272,6 +275,7 @@ final class AppSettings: ObservableObject {
         roomMicUID = defaults.string(forKey: "roomMicUID") ?? ""
         diagnostics = defaults.object(forKey: "diagnostics") as? Bool ?? DevBuild.isDev
         notesCapturable = defaults.bool(forKey: "notesCapturable")
+        textSize = defaults.object(forKey: "textSize") as? Double ?? 14
         fixMisheard = defaults.object(forKey: "fixMisheard") as? Bool ?? true
         askNames = defaults.object(forKey: "askNames") as? Bool ?? true
         if defaults.bool(forKey: "speakerVoicesRegular") {
@@ -336,6 +340,7 @@ final class AppSettings: ObservableObject {
         defaults.set(roomMicUID, forKey: "roomMicUID")
         defaults.set(diagnostics, forKey: "diagnostics")
         defaults.set(notesCapturable, forKey: "notesCapturable")
+        defaults.set(textSize, forKey: "textSize")
         defaults.set(speakerVoices, forKey: "speakerVoices")
         defaults.set(speakerEveryLine, forKey: "speakerEveryLine")
         defaults.set(speakerMemory, forKey: "speakerMemory")

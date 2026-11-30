@@ -666,6 +666,10 @@ struct SettingsView: View {
             }
             Text("实时纪要").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.secondary).padding(.top, 4)
             SettingsCard {
+                SettingsRow(title: L("文字大小")) {
+                    Segments(options: [("14", L("标准")), ("16", L("大")), ("18", L("特大"))],
+                             value: String(Int(settings.textSize))) { settings.textSize = Double($0) ?? 14 }
+                }
                 SettingsRow(title: L("共享屏幕时让对方看到"), detail: L("录屏也一样；关着时只有你看得到纪要窗口"), divider: false,
                             mark: AnyView(CapturableMark(on: settings.notesCapturable, size: 8).frame(width: 16, height: 16))) {
                     Toggle("共享屏幕时让对方看到", isOn: Binding(get: { settings.notesCapturable }, set: { model.setNotesCapturable($0) }))

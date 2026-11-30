@@ -3,6 +3,14 @@ import SwiftUI
 
 // MARK: - Notes
 
+private struct TextBoostKey: EnvironmentKey { static let defaultValue: CGFloat = 0 }
+extension EnvironmentValues {
+    var textBoost: CGFloat {
+        get { self[TextBoostKey.self] }
+        set { self[TextBoostKey.self] = newValue }
+    }
+}
+
 struct NotesContentView: View {
     let notes: MeetingNotes
     var fresh: Set<String> = []
@@ -16,6 +24,7 @@ struct NotesContentView: View {
     var onJump: (Double) -> Void = { _ in }
     var fixTerms: AnyView? = nil
     var editing: NotesEditHooks? = nil
+    @Environment(\.textBoost) private var boost
 
     var body: some View {
         if document {
@@ -29,19 +38,19 @@ struct NotesContentView: View {
     private var cards: some View {
         VStack(alignment: .leading, spacing: document ? 32 : 18) {
             if document && !notes.summary.isEmpty {
-                Text(notes.summary).font(.system(size: 17)).lineSpacing(7).foregroundStyle(Palette.ink.opacity(0.9))
+                Text(notes.summary).font(.system(size: 17 + boost)).lineSpacing(7).foregroundStyle(Palette.ink.opacity(0.9))
                     .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             } else if !notes.summary.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
-                        Text("总结").font(.system(size: 15, weight: .bold))
+                        Text("总结").font(.system(size: 15 + boost, weight: .bold))
                         if summaryJustChanged { Tag(L("刚更新"), live: true) }
                         Spacer()
                         if notes.final { Tag(L("完整版")) } else if live {
                             Tag(coveredUntil.map { L("速记版 · 到 \(NotesEngine.clock($0))") } ?? L("速记版"))
                         }
                     }
-                    Text(notes.summary).font(.system(size: 14)).lineSpacing(4).textSelection(.enabled)
+                    Text(notes.summary).font(.system(size: 14 + boost)).lineSpacing(4).textSelection(.enabled)
                 }
                 .padding(.horizontal, 18).padding(.vertical, 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -112,7 +121,7 @@ struct NotesContentView: View {
                         .frame(width: 13)
                 }
                 Text(item.withOwner)
-                    .font(.system(size: 14)).lineSpacing(2)
+                    .font(.system(size: 14 + boost)).lineSpacing(2)
                     .foregroundStyle(item.support == 0 ? Palette.tertiary : Palette.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if item.support == 0 {
@@ -137,6 +146,7 @@ private struct DocumentNotesView: View {
     let endedAt: Double?
     let onJump: (Double) -> Void
     let editing: NotesEditHooks?
+    @Environment(\.textBoost) private var boost
     @State private var hovered: NoteEdit.Target?
     @State private var draft = ""
     @State private var draftOwner = ""
@@ -200,7 +210,7 @@ private struct DocumentNotesView: View {
     }
 
     private var summaryText: some View {
-        Text(notes.summary).font(.system(size: 15)).lineSpacing(9).foregroundStyle(Palette.body)
+        Text(notes.summary).font(.system(size: 15 + boost)).lineSpacing(9).foregroundStyle(Palette.body)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -247,7 +257,7 @@ private struct DocumentNotesView: View {
                 }
                 .fontWeight(.semibold).foregroundStyle(Palette.link).frame(width: 16, alignment: .leading)
                 fieldFrame(TextField(todo ? L("待办") : L("结论"), text: $draft, axis: .vertical)
-                    .font(.system(size: 15)).lineLimit(1...4)
+                    .font(.system(size: 15 + boost)).lineLimit(1...4)
                     .focused($focused)
                     .padding(.horizontal, 10).padding(.vertical, 8)
                     .onSubmit(commit))
@@ -277,7 +287,7 @@ private struct DocumentNotesView: View {
     private var summaryEditor: some View {
         VStack(alignment: .leading, spacing: 8) {
             fieldFrame(TextEditor(text: $draft)
-                .font(.system(size: 15)).lineSpacing(9)
+                .font(.system(size: 15 + boost)).lineSpacing(9)
                 .scrollContentBackground(.hidden)
                 .focused($focused)
                 .frame(minHeight: 72)
@@ -328,8 +338,8 @@ private struct DocumentNotesView: View {
                 if todo { Image(systemName: "circle").font(.system(size: 11)) } else { Text("\(index)").font(.system(size: 12).monospacedDigit()) }
             }
             .fontWeight(.semibold).foregroundStyle(weak ? Palette.secondary : Palette.link).frame(width: 16, alignment: .leading)
-            Text(weak ? AttributedString(text) : Highlight.facts(text))
-                .font(.system(size: 15)).lineSpacing(5)
+            Text(weak ? AttributedString(text) : Highlight.facts(text, size: 15 + boost))
+                .font(.system(size: 15 + boost)).lineSpacing(5)
                 .foregroundStyle(weak ? Palette.secondary : Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -347,7 +357,7 @@ enum Highlight {
         + "|(\\d[\\d,.]*\\s*(万|千|百|亿)?\\s*(元|块|美元|岁|人|个|次|天|周|个月|月|年|小时|分钟|点|号|%|％|k|K)?)"
         + "|((今天|明天|后天|昨天|月底|月初|年底)(早上|上午|中午|下午|晚上)?)")
 
-    static func facts(_ text: String) -> AttributedString {
+    static func facts(_ text: String, size: CGFloat = 15) -> AttributedString {
         var out = AttributedString(text)
         let ns = text as NSString
         for m in pattern.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
@@ -357,13 +367,14 @@ enum Highlight {
                   let lo = AttributedString.Index(r.lowerBound, within: out),
                   let hi = AttributedString.Index(r.upperBound, within: out) else { continue }
             out[lo..<hi].backgroundColor = Palette.mark
-            out[lo..<hi].font = .system(size: 15, weight: .semibold)
+            out[lo..<hi].font = .system(size: size, weight: .semibold)
         }
         return out
     }
 }
 
 private struct DocumentTopicRow: View {
+    @Environment(\.textBoost) private var boost
     let index: Int
     let topic: NoteTopic
     let current: Bool
@@ -386,7 +397,7 @@ private struct DocumentTopicRow: View {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(String(format: "%02d", index + 1)).font(.system(size: 12, weight: .semibold).monospacedDigit())
                             .foregroundStyle(Palette.link).frame(width: 28, alignment: .leading)
-                        Text(topic.title).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
+                        Text(topic.title).font(.system(size: 15 + boost, weight: .semibold)).foregroundStyle(Palette.ink)
                             .multilineTextAlignment(.leading)
                         if current { Tag(L("正在讲"), live: true) }
                         if fresh.contains(topic.title) && !current { Tag(L("新"), live: true) }
@@ -404,13 +415,13 @@ private struct DocumentTopicRow: View {
             if open {
                 VStack(alignment: .leading, spacing: 7) {
                     if !topic.summary.isEmpty {
-                        Text(topic.summary).font(.system(size: 14)).lineSpacing(6).foregroundStyle(Palette.body)
+                        Text(topic.summary).font(.system(size: 14 + boost)).lineSpacing(6).foregroundStyle(Palette.body)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     ForEach(Array(topic.points.enumerated()), id: \.offset) { i, p in
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text("·").foregroundStyle(Palette.secondary)
-                            Text(p).font(.system(size: 14)).lineSpacing(5).foregroundStyle(Palette.ink).textSelection(.enabled)
+                            Text(p).font(.system(size: 14 + boost)).lineSpacing(5).foregroundStyle(Palette.ink).textSelection(.enabled)
                                 .fixedSize(horizontal: false, vertical: true)
                             if fresh.contains(p) { Tag(L("新"), live: true) }
                         }
@@ -435,6 +446,7 @@ private struct DocumentTopicRow: View {
 }
 
 private struct TopicView: View {
+    @Environment(\.textBoost) private var boost
     let topic: NoteTopic
     let end: Double?
     let current: Bool
@@ -444,7 +456,7 @@ private struct TopicView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(topic.title).font(.system(size: 15, weight: .bold)).fixedSize(horizontal: false, vertical: true)
+                Text(topic.title).font(.system(size: 15 + boost, weight: .bold)).fixedSize(horizontal: false, vertical: true)
                 if current { Tag(L("正在讲"), live: true) }
                 if fresh.contains(topic.title) && !current { Tag(L("新"), live: true) }
                 Spacer(minLength: 8)
@@ -468,7 +480,7 @@ private struct TopicView: View {
                             if fresh.contains(p) { Tag(L("新"), live: true) }
                         }
                     }
-                    Text(p).font(.system(size: 14)).lineSpacing(2).textSelection(.enabled)
+                    Text(p).font(.system(size: 14 + boost)).lineSpacing(2).textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -644,6 +656,7 @@ struct TranscriptListView<Partial: View>: View, Equatable {
     var onAssign: ((Set<String>, Int) -> Void)?
     var onRevert: ((String, LineFix) -> Void)?
     var revealFixes = false
+    var fontSize: Double = 14
     @ViewBuilder var partial: Partial
 
     @State private var assigning: String?
@@ -658,7 +671,7 @@ struct TranscriptListView<Partial: View>: View, Equatable {
             && a.bilingual == b.bilingual && a.live == b.live && a.partialShown == b.partialShown
             && a.jumpTo == b.jumpTo && a.speakers == b.speakers && a.startedAt == b.startedAt && a.voices == b.voices && a.marked == b.marked
             && a.identifying == b.identifying && a.places == b.places && a.settling == b.settling
-            && a.voicePending == b.voicePending
+            && a.voicePending == b.voicePending && a.fontSize == b.fontSize
     }
 
     private var searching: Bool { !terms.isEmpty }
@@ -873,9 +886,9 @@ struct TranscriptListView<Partial: View>: View, Equatable {
                             .help(L("文字稍后会再校准一次，字幕不受影响"))
                     }
                 }
-                Text(highlighted(src, current: isMatch)).font(.system(size: 14)).lineSpacing(2).textSelection(.enabled)
+                Text(highlighted(src, current: isMatch)).font(.system(size: fontSize)).lineSpacing(2).textSelection(.enabled)
                 if bilingual, !dst.isEmpty {
-                    Text(highlighted(dst, current: isMatch)).font(.system(size: 13)).foregroundStyle(Palette.secondary)
+                    Text(highlighted(dst, current: isMatch)).font(.system(size: fontSize - 1)).foregroundStyle(Palette.secondary)
                         .lineSpacing(2).textSelection(.enabled)
                 }
                 if hovered == l.id || revealFixes || latest, !fixed.isEmpty, let onRevert {
@@ -999,6 +1012,7 @@ enum TranscriptPartial {
 struct LivePartialRow: View {
     @ObservedObject var model: AppModel
     let startedAt: Date?
+    var fontSize: Double = 14
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
@@ -1009,8 +1023,8 @@ struct LivePartialRow: View {
                     .frame(width: (time ?? 0) >= 3600 ? 56 : 40, alignment: .leading).padding(.top, 2)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .lastTextBaseline, spacing: 0) {
-                        Text(model.liveSource).font(.system(size: 14)).foregroundStyle(Palette.secondary).lineSpacing(2)
-                        AnimatedDots().font(.system(size: 14)).foregroundStyle(Palette.secondary)
+                        Text(model.liveSource).font(.system(size: fontSize)).foregroundStyle(Palette.secondary).lineSpacing(2)
+                        AnimatedDots().font(.system(size: fontSize)).foregroundStyle(Palette.secondary)
                     }
                     Text("正在说").font(.system(size: 11)).foregroundStyle(Palette.tertiary)
                 }

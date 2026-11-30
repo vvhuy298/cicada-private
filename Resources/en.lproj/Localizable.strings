@@ -537,6 +537,9 @@
 "%lld 分钟前更新" = "Updated %lld min ago";
 "这场会议的语言" = "Languages for this meeting";
 "整理中" = "Updating";
+"文字大小" = "Text size";
+"大" = "Large";
+"特大" = "Extra large";
 "共享屏幕时让对方看到" = "Show when sharing screen";
 "对方可见" = "Visible to others";
 "仅自己可见" = "Only you";

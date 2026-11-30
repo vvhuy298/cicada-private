@@ -829,6 +829,7 @@ struct MainWindowView: View {
                 .overlay(alignment: .bottom) { SpeakerUndoToast(model: model, session: selection) }
         }
         .background(Color.white.ignoresSafeArea())
+        .environment(\.textBoost, settings.textSize - 14)
         .background(Button("") { searchFocused = true }.keyboardShortcut("f").opacity(0))
         .dropDestination(for: URL.self) { urls, _ in
             let files = urls.filter(FileImporter.importable)
@@ -1325,9 +1326,9 @@ struct MainWindowView: View {
             } else if let speaker { SpeakerTag(number: speaker).padding(.bottom, 2) }
             else if voices, l.speaker != "me" { UnknownSpeakerTag().padding(.bottom, 2) }
             else if l.speaker == "me" { MeTag().padding(.bottom, 2) }
-            Text(l.shown).font(.system(size: 12)).foregroundStyle(Palette.secondary).lineSpacing(1)
+            Text(l.shown).font(.system(size: settings.textSize - 2)).foregroundStyle(Palette.secondary).lineSpacing(1)
                 .textSelection(.enabled)
-            Text(l.dst ?? L("翻译中…")).font(.system(size: 14)).lineSpacing(2)
+            Text(l.dst ?? L("翻译中…")).font(.system(size: settings.textSize)).lineSpacing(2)
                 .foregroundStyle(l.dst == nil ? Palette.secondary : Palette.ink)
                 .textSelection(.enabled)
         }
@@ -1508,14 +1509,14 @@ struct MainWindowView: View {
                     LineEditor(line: l, session: s.id, fixes: model.fixes, start: editingStart) { editingLine = nil }
                 } else if view != "dst" {
                     Text(TranscriptSearch.highlighted(TranscriptParagraphs.joinFixed([l]), terms, current: found))
-                        .font(.system(size: view == "src" ? 15 : 13))
+                        .font(.system(size: settings.textSize + (view == "src" ? 1 : -1)))
                         .foregroundStyle(view == "src" ? Palette.ink : Palette.tertiary)
                         .lineSpacing(2)
                         .textSelection(.enabled)
                 }
                 if view != "src" {
                     Text(l.dst.map { TranscriptSearch.highlighted(AttributedString($0), terms, current: found) } ?? AttributedString(L("翻译中…")))
-                        .font(.system(size: 15)).lineSpacing(3)
+                        .font(.system(size: settings.textSize + 1)).lineSpacing(3)
                         .foregroundStyle(l.dst == nil ? Palette.tertiary : Palette.ink)
                         .textSelection(.enabled)
                 }

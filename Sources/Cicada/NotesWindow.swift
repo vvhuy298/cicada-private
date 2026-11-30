@@ -252,6 +252,7 @@ struct NotesWindowView: View {
         }
         .background(Color.white)
         .foregroundStyle(Palette.ink)
+        .environment(\.textBoost, settings.textSize - 14)
         .onReceive(tick) { now = $0 }
         .onReceive(commands) { run($0) }
     }
@@ -809,8 +810,9 @@ struct NotesWindowView: View {
                                voices: speakers.isEmpty ? [:] : session.map(SpeakerLabels.voiceNumbers) ?? [:], marked: editingVoice,
                                places: RecordList.heardBoth(lines), settling: model.settling, voicePending: model.voicePending,
                                onAssign: { ids, voice in if let s = session { model.assignLines(session: s.id, ids, to: voice) } },
-                               onRevert: { lineID, fix in if let s = session { model.fixes.revert(fix, lineID: lineID, in: s.id) } }) {
-                LivePartialRow(model: model, startedAt: store.liveStart)
+                               onRevert: { lineID, fix in if let s = session { model.fixes.revert(fix, lineID: lineID, in: s.id) } },
+                               fontSize: settings.textSize) {
+                LivePartialRow(model: model, startedAt: store.liveStart, fontSize: settings.textSize)
             }
             .equatable()
         }
