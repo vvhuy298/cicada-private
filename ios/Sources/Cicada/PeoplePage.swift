@@ -44,7 +44,7 @@ extension AppModel {
     static func inThisContainer(_ path: String) -> URL {
         let marker = "/Library/Application Support/"
         guard !FileManager.default.fileExists(atPath: path), let r = path.range(of: marker) else { return URL(fileURLWithPath: path) }
-        return URL(fileURLWithPath: NSHomeDirectory() + marker + path[r.upperBound...])
+        return URL(fileURLWithPath: NSHomeDirectory() + marker + String(path[r.upperBound...]))
     }
 
     func forgetProfile(_ id: UUID) {
