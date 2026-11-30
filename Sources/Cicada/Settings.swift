@@ -161,6 +161,10 @@ final class AppSettings: ObservableObject {
         didSet { save() }
     }
 
+    @Published var listenOnOpen: Bool {
+        didSet { save() }
+    }
+
     @Published var endWithApp: Bool {
         didSet { save() }
     }
@@ -258,6 +262,7 @@ final class AppSettings: ObservableObject {
         aiCustomNotesBase = defaults.string(forKey: "aiCustomNotesBase") ?? ""
         displayMode = defaults.string(forKey: "displayMode") ?? "notes"
         speakVoices = defaults.dictionary(forKey: "speakVoices") as? [String: String] ?? [:]
+        listenOnOpen = defaults.object(forKey: "listenOnOpen") as? Bool ?? true
         endWithApp = defaults.object(forKey: "endWithApp") as? Bool ?? true
         showInDock = defaults.object(forKey: "showInDock") as? Bool ?? true
         silenceEnd = defaults.string(forKey: "silenceEnd") ?? "prompt"
@@ -321,6 +326,7 @@ final class AppSettings: ObservableObject {
         defaults.set(aiCustomNotesBase, forKey: "aiCustomNotesBase")
         defaults.set(displayMode, forKey: "displayMode")
         defaults.set(speakVoices, forKey: "speakVoices")
+        defaults.set(listenOnOpen, forKey: "listenOnOpen")
         defaults.set(endWithApp, forKey: "endWithApp")
         defaults.set(showInDock, forKey: "showInDock")
         defaults.set(silenceEnd, forKey: "silenceEnd")

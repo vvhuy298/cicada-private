@@ -414,7 +414,7 @@ final class AppModel: ObservableObject {
         await listen.refreshInstalledLocales()
         refresh()
         if settings.hearsRoom { settings.listenSource = "system" }
-        start()
+        if settings.listenOnOpen { start() }
         if settings.speakEnabled { enableSpeaking(true) }
     }
 

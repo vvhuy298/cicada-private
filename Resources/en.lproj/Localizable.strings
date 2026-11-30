@@ -1426,6 +1426,8 @@
 "密码：%@（%@）" = "Password: %1$@ (%2$@)";
 "在 Dock 中显示" = "Show in Dock";
 "关掉后只在菜单栏，打开窗口时才出现" = "Off: menu bar only, in the Dock just while a window is open";
+"打开就开始听" = "Start listening on open";
+"关掉后要点按“开始听”" = "Off: click Start listening yourself";
 "密码：%@" = "Password: %@";
 "复制" = "Copy";
 

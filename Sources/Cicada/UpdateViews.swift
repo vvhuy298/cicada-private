@@ -66,6 +66,10 @@ struct AppRows: View {
                 Toggle("登录时打开", isOn: Binding(get: { loginItem.enabled }, set: { loginItem.set($0) }))
                     .toggleStyle(.switch).labelsHidden().controlSize(.small).tint(Palette.ink)
             }
+            SettingsRow(title: L("打开就开始听"), detail: L("关掉后要点按“开始听”")) {
+                Toggle("打开就开始听", isOn: Binding(get: { model.settings.listenOnOpen }, set: { model.settings.listenOnOpen = $0 }))
+                    .toggleStyle(.switch).labelsHidden().controlSize(.small).tint(Palette.ink)
+            }
             SettingsRow(title: L("在 Dock 中显示"), detail: L("关掉后只在菜单栏，打开窗口时才出现")) {
                 Toggle("在 Dock 中显示", isOn: Binding(get: { model.settings.showInDock }, set: { model.settings.showInDock = $0 }))
                     .toggleStyle(.switch).labelsHidden().controlSize(.small).tint(Palette.ink)
