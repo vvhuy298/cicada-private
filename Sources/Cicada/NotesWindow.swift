@@ -191,7 +191,7 @@ struct NotesWindowView: View {
     let commands: AnyPublisher<NotesWindowController.Command, Never>
     let setWidth: (CGFloat, CGFloat?) -> Void
 
-    @State private var tab = "notes"
+    @State private var tab = "transcript"
     @State private var query = ""
     @State private var jumpTo: Double?
     @State private var keyDraft = ""
@@ -343,8 +343,8 @@ struct NotesWindowView: View {
             }
             if !wide {
                 HStack(spacing: 0) {
-                    segment(L("纪要"), "notes")
                     segment(engine.notes.isEmpty && heard > 0 ? L("文字记录 · \(heard)") : L("文字记录"), "transcript")
+                    segment(L("纪要"), "notes")
                 }
                 .padding(4)
                 .background(RoundedRectangle(cornerRadius: 12).fill(Palette.fill))
