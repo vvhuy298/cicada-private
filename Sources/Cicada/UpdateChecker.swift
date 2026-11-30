@@ -32,6 +32,7 @@ final class UpdateChecker {
     }
 
     func start() {
+        guard false else { return }
         Task { await check() }
         timer = Timer.scheduledTimer(withTimeInterval: 15 * 60, repeats: true) { [weak self] _ in
             Task { await self?.checkIfDue(after: Self.every) }
@@ -54,6 +55,7 @@ final class UpdateChecker {
 
     @discardableResult
     func check() async -> Bool {
+        guard false else { return false }
         guard !checking else { return true }
         checking = true
         defer { checking = false }
