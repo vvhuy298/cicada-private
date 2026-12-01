@@ -1105,29 +1105,27 @@ struct MainWindowView: View {
 
     @ViewBuilder private var liveNow: some View {
         let src = model.liveSource.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !src.isEmpty || !model.languageAsk.isEmpty || model.modelFetch != nil || model.cloud.listening || model.cloud.back != nil {
-            HStack(alignment: .top, spacing: 14) {
-                HStack(spacing: 6) {
-                    BreathingDot(size: 6)
-                    Text("此刻").font(.system(size: 11, weight: .bold)).foregroundStyle(Palette.accentInk)
-                }
-                .frame(width: 52, alignment: .leading).padding(.top, 2)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(src).font(.system(size: 13)).foregroundStyle(Palette.secondary)
-                        .lineLimit(2).truncationMode(.head)
-                    if !model.liveTranslation.isEmpty, model.languageAsk.isEmpty {
-                        Text(model.liveTranslation).font(.system(size: 15)).foregroundStyle(Palette.ink)
-                            .lineLimit(2).truncationMode(.head)
-                    }
-                    LanguageNotice(model: model).padding(.top, 4)
-                }
-                Spacer(minLength: 0)
+        HStack(alignment: .top, spacing: 14) {
+            HStack(spacing: 6) {
+                BreathingDot(size: 6)
+                Text("此刻").font(.system(size: 11, weight: .bold)).foregroundStyle(Palette.accentInk)
             }
-            .padding(.horizontal, 24).padding(.vertical, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.accentWash)
-            .overlay(alignment: .top) { Rectangle().fill(Palette.accentPale).frame(height: 1) }
+            .frame(width: 52, alignment: .leading).padding(.top, 2)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(src.isEmpty ? " " : src).font(.system(size: 13)).foregroundStyle(Palette.secondary)
+                    .lineLimit(2, reservesSpace: true).truncationMode(.head)
+                if model.languageAsk.isEmpty {
+                    Text(model.liveTranslation.isEmpty ? " " : model.liveTranslation).font(.system(size: 15)).foregroundStyle(Palette.ink)
+                        .lineLimit(2, reservesSpace: true).truncationMode(.head)
+                }
+                LanguageNotice(model: model).padding(.top, 4)
+            }
+            Spacer(minLength: 0)
         }
+        .padding(.horizontal, 24).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.accentWash)
+        .overlay(alignment: .top) { Rectangle().fill(Palette.accentPale).frame(height: 1) }
     }
 
     private func tabsRow(_ s: Session) -> some View {
@@ -1414,6 +1412,11 @@ struct MainWindowView: View {
                     withAnimation { proxy.scrollTo(last.id, anchor: .bottom) }
                 }
             }
+            .onScrollEdgeChange { old, new in
+                guard s.id == store.liveID, new.height != old.height || new.container != old.container,
+                      old.distance < 120, new.distance > 1, let last = s.lines.last else { return }
+                proxy.scrollTo(last.id, anchor: .bottom)
+            }
             .onChange(of: player.lineID(in: s)) { _, id in
                 if player.playing, player.following, let id {
                     player.ownScroll = Date()
@@ -1520,20 +1523,22 @@ struct MainWindowView: View {
                         .foregroundStyle(l.dst == nil ? Palette.tertiary : Palette.ink)
                         .textSelection(.enabled)
                 }
-                if hoveredLine == l.id, editingLine != l.id, let s = shownSession {
-                    HStack(spacing: 8) {
-                        let fixed = (l.fixes ?? []).filter(\.applied).map { (l.id, $0) }
-                        if !fixed.isEmpty { FixedWords(fixes: fixed) { id, f in model.fixes.revert(f, lineID: id, in: s.id) } }
-                        Button(L("改这句…")) { editingStart = l.shown; editingLine = l.id }
-                            .buttonStyle(.plain).font(.system(size: 11, weight: .medium)).foregroundStyle(Palette.link)
-                    }
-                    .padding(.top, 2)
-                }
             }
             Spacer(minLength: 0)
             PlayingBars(on: current && player.playing).frame(width: 14).padding(.top, 4)
         }
         .padding(.vertical, 12)
+        .overlay(alignment: .topTrailing) {
+            if hoveredLine == l.id, editingLine != l.id, let s = shownSession {
+                HStack(spacing: 8) {
+                    let fixed = (l.fixes ?? []).filter(\.applied).map { (l.id, $0) }
+                    if !fixed.isEmpty { FixedWords(fixes: fixed) { id, f in model.fixes.revert(f, lineID: id, in: s.id) } }
+                    Button(L("改这句…")) { editingStart = l.shown; editingLine = l.id }
+                        .buttonStyle(.plain).font(.system(size: 11, weight: .medium)).foregroundStyle(Palette.link)
+                }
+                .padding(.top, 12).padding(.trailing, 20)
+            }
+        }
         .contentShape(Rectangle())
         .onHover { inside in if inside { hoveredLine = l.id } else if hoveredLine == l.id { hoveredLine = nil } }
         .onTapGesture { if playable, editingLine != l.id { player.play(from: l.t) } }

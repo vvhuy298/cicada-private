@@ -1012,21 +1012,21 @@ enum TranscriptPartial {
 struct LivePartialRow: View {
     @ObservedObject var model: AppModel
     let startedAt: Date?
+    var after: String?
     var fontSize: Double = 14
 
     var body: some View {
+        let speaking = TranscriptPartial.shows(model.liveSource, live: true, after: after)
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
             let time = startedAt.map { max(0, ctx.date.timeIntervalSince($0)) }
             HStack(alignment: .top, spacing: 12) {
-                Text(time.map(NotesEngine.clock) ?? "").font(.system(size: 12).monospacedDigit())
+                Text(speaking ? time.map(NotesEngine.clock) ?? "" : "").font(.system(size: 12).monospacedDigit())
                     .foregroundStyle(Palette.accentInk)
                     .frame(width: (time ?? 0) >= 3600 ? 56 : 40, alignment: .leading).padding(.top, 2)
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .lastTextBaseline, spacing: 0) {
-                        Text(model.liveSource).font(.system(size: fontSize)).foregroundStyle(Palette.secondary).lineSpacing(2)
-                        AnimatedDots().font(.system(size: fontSize)).foregroundStyle(Palette.secondary)
-                    }
-                    Text("正在说").font(.system(size: 11)).foregroundStyle(Palette.tertiary)
+                HStack(alignment: .lastTextBaseline, spacing: 0) {
+                    Text(speaking ? model.liveSource : " ").font(.system(size: fontSize)).foregroundStyle(Palette.secondary).lineSpacing(2)
+                        .lineLimit(2, reservesSpace: true).truncationMode(.head)
+                    if speaking { AnimatedDots().font(.system(size: fontSize)).foregroundStyle(Palette.secondary) }
                 }
                 Spacer(minLength: 0)
             }

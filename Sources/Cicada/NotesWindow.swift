@@ -798,13 +798,14 @@ struct NotesWindowView: View {
         let ms = matches
         let lines = session?.lines ?? []
         let speakers = model.settings.speakerVoices ? session.map(SpeakerLabels.numbers) ?? [:] : [:]
+        let speaking = TranscriptPartial.shows(model.liveSource, live: live, after: lines.last?.src)
         return VStack(alignment: .leading, spacing: 10) {
             if !speakers.isEmpty || (model.settings.speakerVoices && session.map { SpeakerLabels.singleVoice($0.lines) != nil } == true), let s = session {
                 SpeakerStrip(model: model, session: s, editing: $editingVoice)
             }
             TranscriptListView(lines: lines, topics: engine.notes.topics, terms: searchTerms,
                                currentMatch: ms.isEmpty ? nil : ms[currentIndex], live: live,
-                               partialShown: TranscriptPartial.shows(model.liveSource, live: live, after: lines.last?.src),
+                               partialShown: live && (!lines.isEmpty || speaking),
                                jumpTo: jumpTo, speakers: speakers, startedAt: store.liveStart,
                                identifying: model.identifyingLanguage,
                                voices: speakers.isEmpty ? [:] : session.map(SpeakerLabels.voiceNumbers) ?? [:], marked: editingVoice,
@@ -812,7 +813,7 @@ struct NotesWindowView: View {
                                onAssign: { ids, voice in if let s = session { model.assignLines(session: s.id, ids, to: voice) } },
                                onRevert: { lineID, fix in if let s = session { model.fixes.revert(fix, lineID: lineID, in: s.id) } },
                                fontSize: settings.textSize) {
-                LivePartialRow(model: model, startedAt: store.liveStart, fontSize: settings.textSize)
+                LivePartialRow(model: model, startedAt: store.liveStart, after: lines.last?.src, fontSize: settings.textSize)
             }
             .equatable()
         }
