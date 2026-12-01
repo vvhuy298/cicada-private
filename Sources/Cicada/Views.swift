@@ -1356,6 +1356,7 @@ struct MainWindowView: View {
                     let both = RecordList.heardBoth(s.lines)
                     let starts = SpeakerLabels.runStarts(s.lines, speakers).union(both ? RecordList.placeStarts(s.lines) : [])
                     let voices = SpeakerLabels.voiceNumbers(s)
+                    let names = SpeakerLabels.names(s)
                     let playingLine = player.lineID(in: s)
                     let terms = searchTerms
                     let found = currentMatch
@@ -1366,10 +1367,10 @@ struct MainWindowView: View {
                     }
                     ForEach(s.lines) { l in
                         lineRow(l, speaker: speakers[l.id], label: speakers.isEmpty || settings.speakerEveryLine || starts.contains(l.id), voices: !speakers.isEmpty, place: both, in: s,
-                                current: l.id == playingLine, terms: terms, found: l.id == found)
+                                current: l.id == playingLine, terms: terms, found: l.id == found, voiceMap: voices, names: names)
                             .contextMenu {
                                 Button(L("改这句…")) { editingStart = l.shown; editingLine = l.id }
-                                if !speakers.isEmpty, l.speaker == "them" { assignMenu(s, l, voices) }
+                                if !speakers.isEmpty, l.speaker == "them" { assignMenu(s, l, voices, names: names) }
                             }
                             .id(l.id)
                     }
@@ -1445,7 +1446,7 @@ struct MainWindowView: View {
     }
 
     private func lineRow(_ l: TranscriptLine, speaker: Int? = nil, label: Bool = true, voices: Bool = false, place: Bool = false, in shownSession: Session? = nil, current: Bool = false,
-                         terms: [String] = [], found: Bool = false) -> some View {
+                         terms: [String] = [], found: Bool = false, voiceMap: [Int: Int] = [:], names: [Int: String] = [:]) -> some View {
         let me = l.speaker == "me"
         let playable = shownSession.map { player.sessionID == $0.id && player.ready } ?? false
         let hovered = playable && hoveredLine == l.id && editingLine != l.id
@@ -1478,7 +1479,7 @@ struct MainWindowView: View {
                                 }
                                 Divider()
                             }
-                            assignMenu(s, l, SpeakerLabels.voiceNumbers(s))
+                            assignMenu(s, l, voiceMap, names: names)
                         } label: {
                             if let speaker { SpeakerTag(number: speaker) } else { UnknownSpeakerTag() }
                         }
@@ -1550,8 +1551,7 @@ struct MainWindowView: View {
 
 extension MainWindowView {
     @ViewBuilder
-    func assignMenu(_ s: Session, _ l: TranscriptLine, _ voices: [Int: Int]) -> some View {
-        let names = SpeakerLabels.names(s)
+    func assignMenu(_ s: Session, _ l: TranscriptLine, _ voices: [Int: Int], names: [Int: String]) -> some View {
         Section("这句是谁说的") {
             ForEach(voices.sorted { $0.value < $1.value }, id: \.key) { v, n in
                 Button(SpeakerLabels.label(n, names) + (l.voice == v ? " ✓" : "")) {

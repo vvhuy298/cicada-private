@@ -36,6 +36,7 @@ final class AppModel: ObservableObject {
     @Published var noteEdit: NoteEdit?
     @Published var speakAsking = false
     @Published var micUsers: [MicUser] = []
+    private var micUsersAt = Date.distantPast
     lazy var systemMic = SystemMic(settings: settings)
     @Published private(set) var systemMicState: SystemMic.State = .off
     @Published var micGuide: MicUser?
@@ -464,7 +465,7 @@ final class AppModel: ObservableObject {
         if access != systemAudio { systemAudio = access }
         let speech = Recognition.ready
         if speech != speechOK { speechOK = speech }
-        refreshMicUsers()
+        if Date().timeIntervalSince(micUsersAt) >= 5 { refreshMicUsers() }
         refreshSystemMic()
     }
 
@@ -500,6 +501,7 @@ final class AppModel: ObservableObject {
     }
 
     func refreshMicUsers() {
+        micUsersAt = Date()
         let target = outputs.first { !settings.speakOutput.isEmpty && $0.uid == settings.speakOutput } ?? virtualMic
         let users = virtualMic != nil ? target.map { MicUsers.current(virtualMic: $0.id) } ?? [] : []
         if users != micUsers { micUsers = users }
